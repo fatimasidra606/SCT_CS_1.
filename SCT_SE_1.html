@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SCT_SE_1 | Temperature Converter</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0e1a;
+      --panel: #111827;
+      --border: #1e3a5f;
+      --accent: #00d4ff;
+      --accent2: #ff6b35;
+      --accent3: #39ff14;
+      --text: #e2e8f0;
+      --muted: #64748b;
+      --glow: 0 0 20px rgba(0, 212, 255, 0.4);
+    }
+
+    body {
+      background: var(--bg);
+      font-family: 'Share Tech Mono', monospace;
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      overflow-x: hidden;
+    }
+
+    /* Animated background grid */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0, 212, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 212, 255, 0.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+      animation: gridMove 20s linear infinite;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    @keyframes gridMove {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(40px); }
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 520px;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 32px;
+      animation: fadeDown 0.6s ease both;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 10px;
+      letter-spacing: 3px;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      padding: 4px 12px;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(22px, 5vw, 32px);
+      font-weight: 900;
+      letter-spacing: 2px;
+      background: linear-gradient(135deg, var(--accent), #fff, var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.2;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: 1px;
+      margin-top: 6px;
+    }
+
+    /* Main card */
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 28px 24px;
+      position: relative;
+      animation: fadeUp 0.6s ease 0.2s both;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 60px; height: 3px;
+      background: var(--accent);
+    }
+
+    .card::after {
+      content: '';
+      position: absolute;
+      bottom: 0; right: 0;
+      width: 60px; height: 3px;
+      background: var(--accent2);
+    }
+
+    /* Input section */
+    .input-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    input[type="number"] {
+      flex: 1;
+      background: rgba(0, 212, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 22px;
+      padding: 14px 16px;
+      outline: none;
+      transition: border-color 0.3s, box-shadow 0.3s;
+      -moz-appearance: textfield;
+    }
+
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+    input[type="number"]:focus {
+      border-color: var(--accent);
+      box-shadow: var(--glow);
+    }
+
+    select {
+      background: rgba(0, 212, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 14px;
+      padding: 14px 12px;
+      outline: none;
+      cursor: pointer;
+      transition: border-color 0.3s;
+    }
+
+    select:focus { border-color: var(--accent); }
+
+    /* Convert button */
+    .btn {
+      width: 100%;
+      padding: 16px;
+      background: transparent;
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      font-family: 'Orbitron', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      cursor: pointer;
+      text-transform: uppercase;
+      position: relative;
+      overflow: hidden;
+      transition: color 0.3s;
+      margin-bottom: 20px;
+    }
+
+    .btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--accent);
+      transform: translateX(-101%);
+      transition: transform 0.3s ease;
+    }
+
+    .btn:hover::before { transform: translateX(0); }
+    .btn:hover { color: var(--bg); }
+
+    .btn span { position: relative; z-index: 1; }
+
+    /* Results grid */
+    .results {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+    }
+
+    .result-card {
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--border);
+      padding: 16px 12px;
+      text-align: center;
+      position: relative;
+      transition: border-color 0.3s, transform 0.3s;
+    }
+
+    .result-card.active {
+      border-color: var(--accent3);
+      box-shadow: 0 0 15px rgba(57, 255, 20, 0.2);
+      transform: scale(1.03);
+    }
+
+    .result-card.highlight {
+      border-color: var(--accent);
+    }
+
+    .result-unit {
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .result-value {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(16px, 4vw, 22px);
+      font-weight: 700;
+      color: var(--text);
+      word-break: break-all;
+      transition: color 0.3s;
+    }
+
+    .result-card.active .result-value { color: var(--accent3); }
+    .result-card.highlight .result-value { color: var(--accent); }
+
+    .result-symbol {
+      font-size: 18px;
+      margin-top: 4px;
+      opacity: 0.5;
+    }
+
+    /* Scale info */
+    .info-strip {
+      margin-top: 20px;
+      padding: 12px 16px;
+      background: rgba(0, 212, 255, 0.04);
+      border-left: 3px solid var(--accent2);
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .info-strip strong { color: var(--accent2); }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: var(--muted);
+      animation: fadeUp 0.6s ease 0.4s both;
+    }
+
+    .footer span { color: var(--accent); }
+
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Pulse on convert */
+    @keyframes pulse {
+      0%   { box-shadow: 0 0 0 0 rgba(57, 255, 20, 0.5); }
+      70%  { box-shadow: 0 0 0 10px rgba(57, 255, 20, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(57, 255, 20, 0); }
+    }
+
+    .result-card.pulse { animation: pulse 0.6s ease; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="badge">SCT_SE_1 // Task 01</div>
+      <h1>TEMP<br>CONVERTER</h1>
+      <p class="subtitle">Celsius · Fahrenheit · Kelvin</p>
+    </div>
+
+    <div class="card">
+      <div class="input-group">
+        <label>Enter Temperature</label>
+        <div class="input-row">
+          <input type="number" id="tempInput" placeholder="0" step="any" />
+          <select id="scaleSelect">
+            <option value="C">°C</option>
+            <option value="F">°F</option>
+            <option value="K">K</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="btn" onclick="convert()">
+        <span>⚡ Convert</span>
+      </button>
+
+      <div class="results">
+        <div class="result-card" id="cardC">
+          <div class="result-unit">Celsius</div>
+          <div class="result-value" id="valC">—</div>
+          <div class="result-symbol">°C</div>
+        </div>
+        <div class="result-card" id="cardF">
+          <div class="result-unit">Fahrenheit</div>
+          <div class="result-value" id="valF">—</div>
+          <div class="result-symbol">°F</div>
+        </div>
+        <div class="result-card" id="cardK">
+          <div class="result-unit">Kelvin</div>
+          <div class="result-value" id="valK">—</div>
+          <div class="result-symbol">K</div>
+        </div>
+      </div>
+
+      <div class="info-strip">
+        <strong>Formulas:</strong><br>
+        °F = (°C × 9/5) + 32 &nbsp;|&nbsp;
+        K = °C + 273.15
+      </div>
+    </div>
+
+    <div class="footer">
+      SkillCraft Technology &nbsp;·&nbsp; <span>Software Engineering</span> &nbsp;·&nbsp; Task 01
+    </div>
+  </div>
+
+  <script>
+    // Allow Enter key to trigger convert
+    document.getElementById('tempInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') convert();
+    });
+
+    function round(val) {
+      return Math.round(val * 10000) / 10000;
+    }
+
+    function convert() {
+      const input = parseFloat(document.getElementById('tempInput').value);
+      const scale = document.getElementById('scaleSelect').value;
+
+      // Clear highlights
+      ['cardC','cardF','cardK'].forEach(id => {
+        const el = document.getElementById(id);
+        el.classList.remove('active','highlight','pulse');
+      });
+
+      if (isNaN(input)) {
+        ['valC','valF','valK'].forEach(id => document.getElementById(id).textContent = '—');
+        return;
+      }
+
+      let C, F, K;
+
+      if (scale === 'C') {
+        C = input;
+        F = (C * 9/5) + 32;
+        K = C + 273.15;
+        document.getElementById('cardC').classList.add('active');
+      } else if (scale === 'F') {
+        F = input;
+        C = (F - 32) * 5/9;
+        K = C + 273.15;
+        document.getElementById('cardF').classList.add('active');
+      } else {
+        K = input;
+        C = K - 273.15;
+        F = (C * 9/5) + 32;
+        document.getElementById('cardK').classList.add('active');
+      }
+
+      document.getElementById('valC').textContent = round(C);
+      document.getElementById('valF').textContent = round(F);
+      document.getElementById('valK').textContent = round(K);
+
+      // Pulse animation on the output cards
+      ['cardC','cardF','cardK'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el.classList.contains('active')) {
+          el.classList.add('highlight');
+        }
+        // Trigger pulse
+        void el.offsetWidth; // reflow
+        el.classList.add('pulse');
+      });
+    }
+  </script>
+</body>
+</html>
